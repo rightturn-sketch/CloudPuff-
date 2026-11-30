@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="only light">
+<meta name="theme-color" content="#FFF6EC">
+<title>小雲朵接送 CloudPuff｜桃園機場接送價格查詢</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Fredoka:wght@500;600;700&family=Iansui&display=swap" rel="stylesheet">
+<style>
+  :root{
+    color-scheme: only light;
+    --ink:#4a3b3f;
+    --paper:#FFF6EC;
+    --line:#FFE2C9;
+    --pink:#FF9EBD;
+    --pink-deep:#FF5C8A;
+    --mint:#5FD9BB;
+    --mint-light:#E6FBF4;
+    --sun:#FFC94D;
+    --muted:#AD93A0;
+    --card:#FFFFFF;
+  }
+  *{box-sizing:border-box;}
+  html{color-scheme:only light;background:var(--paper);}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:"Nunito","Iansui","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+    padding:0 0 40px;
+  }
+  .runway{
+    height:6px;
+    background:repeating-linear-gradient(90deg,var(--pink) 0 24px, transparent 24px 40px);
+    opacity:.6;
+  }
+  header{
+    padding:28px 20px 18px;
+    border-bottom:2px dashed var(--line);
+    background:linear-gradient(180deg, #FFEAF2 0%, var(--paper) 100%);
+  }
+  .brand{
+    font-size:13px;
+    letter-spacing:.04em;
+    color:var(--pink-deep);
+    font-weight:800;
+    margin-bottom:6px;
+    font-family:"Fredoka","Iansui",sans-serif;
+  }
+  .brand .cloud{
+    display:inline-block;
+    margin-right:4px;
+  }
+  h1{
+    margin:0;
+    font-size:26px;
+    line-height:1.3;
+    font-weight:900;
+    font-family:"Iansui","Fredoka",sans-serif;
+    color:#3a2c30;
+  }
+  .sub{
+    margin-top:6px;
+    color:var(--muted);
+    font-size:13.5px;
+    font-weight:600;
+  }
+
+  .controls{
+    position:sticky;
+    top:0;
+    z-index:5;
+    background:var(--paper);
+    padding:14px 20px 12px;
+    border-bottom:2px dashed var(--line);
+  }
+  .search-wrap{
+    position:relative;
+    margin-bottom:10px;
+  }
+  .search-wrap input{
+    width:100%;
+    padding:11px 14px 11px 38px;
+    border:1.5px solid var(--line);
+    border-radius:14px;
+    font-size:15px;
+    background:#fff;
+    color:var(--ink);
+    outline:none;
+    font-family:inherit;
+  }
+  .search-wrap input:focus{border-color:var(--pink);}
+  .search-wrap svg{
+    position:absolute;
+    left:12px;
+    top:50%;
+    transform:translateY(-50%);
+    opacity:.5;
+    color:var(--pink-deep);
+  }
+  .toggles{
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+  }
+  .toggle-group{
+    display:flex;
+    border:1.5px solid var(--line);
+    border-radius:12px;
+    overflow:hidden;
+  }
+  .toggle-group button{
+    border:none;
+    background:#fff;
+    color:var(--muted);
+    padding:8px 14px;
+    font-size:13.5px;
+    font-weight:700;
+    cursor:pointer;
+    font-family:inherit;
+  }
+  .toggle-group button + button{border-left:1.5px solid var(--line);}
+  .toggle-group button.active{
+    background:var(--mint);
+    color:#fff;
+  }
+
+  main{padding:14px 20px 0;}
+  .empty-state{
+    text-align:center;
+    padding:60px 20px;
+    color:var(--muted);
+    font-weight:700;
+  }
+  .region-block{margin-bottom:22px;}
+  .region-title{
+    font-size:15px;
+    font-weight:900;
+    color:var(--pink-deep);
+    margin:0 0 8px;
+    padding-bottom:6px;
+    border-bottom:2px solid var(--pink);
+    display:inline-block;
+    font-family:"Iansui","Fredoka",sans-serif;
+  }
+  .row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    padding:12px 4px;
+    border-bottom:1px dashed var(--line);
+  }
+  .row:last-child{border-bottom:none;}
+  .place{
+    font-size:15px;
+    font-weight:700;
+    flex:1;
+    min-width:0;
+  }
+  .place mark{
+    background:#FFE089;
+    color:var(--ink);
+    border-radius:4px;
+    padding:0 2px;
+  }
+  .prices{
+    display:flex;
+    gap:8px;
+    flex-shrink:0;
+  }
+  .price-pill{
+    background:var(--mint-light);
+    border:1px solid #CDEFE3;
+    border-radius:10px;
+    padding:5px 10px;
+    text-align:center;
+    min-width:54px;
+  }
+  .price-pill .label{
+    font-size:10px;
+    color:var(--muted);
+    font-weight:700;
+  }
+  .price-pill .amt{
+    font-size:15px;
+    font-weight:900;
+    color:#2E9E82;
+    font-variant-numeric:tabular-nums;
+  }
+
+  .mode-group{
+    display:flex;
+    border:1.5px solid var(--line);
+    border-radius:12px;
+    overflow:hidden;
+    margin-bottom:10px;
+  }
+  .mode-group button{
+    flex:1;
+    border:none;
+    background:#fff;
+    color:var(--muted);
+    padding:10px 8px;
+    font-size:13.5px;
+    font-weight:800;
+    cursor:pointer;
+    font-family:inherit;
+    white-space:nowrap;
+  }
+  .mode-group button + button{border-left:1.5px solid var(--line);}
+  .mode-group button.active{
+    background:var(--pink);
+    color:#fff;
+  }
+
+  .charter-card{
+    border:1px solid var(--line);
+    border-radius:16px;
+    background:var(--card);
+    margin-bottom:14px;
+    overflow:hidden;
+    box-shadow:0 4px 14px rgba(255,92,138,.08);
+  }
+  .charter-card .ch-head{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:12px 14px;
+    background:var(--mint-light);
+    border-bottom:1px dashed var(--line);
+  }
+  .charter-card .ch-icon{
+    font-size:22px;
+    line-height:1;
+  }
+  .charter-card .ch-name{
+    font-size:16px;
+    font-weight:900;
+    color:#2E9E82;
+    font-family:"Iansui","Fredoka",sans-serif;
+  }
+  .charter-grid{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:8px;
+    padding:12px 14px 6px;
+  }
+  .charter-grid .ch-slot{
+    text-align:center;
+    background:var(--paper);
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:8px 4px;
+  }
+  .charter-grid .ch-slot .ch-h{
+    font-size:11px;
+    color:var(--muted);
+    font-weight:700;
+  }
+  .charter-grid .ch-slot .ch-p{
+    font-size:16px;
+    font-weight:900;
+    color:var(--pink-deep);
+    font-variant-numeric:tabular-nums;
+  }
+  .charter-overtime{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:10px 14px 14px;
+    font-size:13px;
+    color:var(--muted);
+    font-weight:700;
+  }
+  .charter-overtime b{
+    color:#E0A100;
+    font-size:15px;
+  }
+  .charter-lists{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:12px;
+    margin-top:6px;
+  }
+  .charter-list{
+    border:1px solid var(--line);
+    border-radius:14px;
+    background:var(--card);
+    padding:12px 12px 4px;
+  }
+  .charter-list h3{
+    margin:0 0 8px;
+    font-size:13px;
+    color:var(--pink-deep);
+    font-weight:900;
+    font-family:"Iansui","Fredoka",sans-serif;
+  }
+  .charter-list ul{
+    list-style:none;
+    margin:0;
+    padding:0;
+  }
+  .charter-list li{
+    font-size:12.5px;
+    color:var(--ink);
+    padding:0 0 8px;
+    font-weight:600;
+  }
+  .charter-note{
+    text-align:center;
+    font-size:12.5px;
+    color:var(--muted);
+    margin-top:14px;
+    padding-top:12px;
+    border-top:1px dashed var(--line);
+    font-weight:700;
+  }
+
+  .fee-section{margin-bottom:22px;}
+  .fee-section-title{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    font-size:15px;
+    font-weight:900;
+    color:var(--pink-deep);
+    margin:0 0 10px;
+    font-family:"Iansui","Fredoka",sans-serif;
+  }
+  .fee-section-title .num{
+    width:22px;
+    height:22px;
+    border-radius:50%;
+    background:var(--pink);
+    color:#fff;
+    font-size:12px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    flex-shrink:0;
+  }
+  .fee-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+  }
+  .fee-card{
+    border:1px solid var(--line);
+    border-radius:14px;
+    background:var(--card);
+    padding:12px 10px;
+    text-align:center;
+  }
+  .fee-card .fee-icon{
+    font-size:20px;
+    margin-bottom:4px;
+  }
+  .fee-card .fee-label{
+    font-size:13px;
+    font-weight:700;
+    color:var(--ink);
+    margin-bottom:6px;
+  }
+  .fee-card .fee-price{
+    font-size:18px;
+    font-weight:900;
+    color:var(--pink-deep);
+  }
+  .fee-card .fee-note{
+    font-size:10.5px;
+    color:var(--muted);
+    margin-top:4px;
+    line-height:1.4;
+  }
+
+  footer{
+    padding:24px 20px 10px;
+    text-align:center;
+    color:var(--muted);
+    font-size:12px;
+    font-weight:600;
+  }
+
+  @media (prefers-color-scheme: dark){
+    html, body{ background:var(--paper) !important; color:var(--ink) !important; }
+    header, .controls, main{ background:var(--paper) !important; }
+    .search-wrap input{ background:#fff !important; color:var(--ink) !important; border-color:var(--line) !important; }
+    .toggle-group{ border-color:var(--line) !important; }
+    .toggle-group button{ background:#fff !important; color:var(--muted) !important; }
+    .toggle-group button.active{ background:var(--mint) !important; color:#fff !important; }
+    .region-title{ color:var(--pink-deep) !important; }
+    .row{ border-color:var(--line) !important; }
+    .place{ color:var(--ink) !important; }
+    .price-pill{ background:var(--mint-light) !important; border-color:#CDEFE3 !important; }
+    .price-pill .amt{ color:#2E9E82 !important; }
+    .price-pill .label{ color:var(--muted) !important; }
+    footer{ color:var(--muted) !important; }
+    .mode-group button{ background:#fff !important; color:var(--muted) !important; }
+    .mode-group button.active{ background:var(--pink) !important; color:#fff !important; }
+    .charter-card{ background:var(--card) !important; border-color:var(--line) !important; }
+    .charter-card .ch-head{ background:var(--mint-light) !important; border-color:var(--line) !important; }
+    .charter-card .ch-name{ color:#2E9E82 !important; }
+    .charter-grid .ch-slot{ background:var(--paper) !important; border-color:var(--line) !important; }
+    .charter-grid .ch-slot .ch-p{ color:var(--pink-deep) !important; }
+    .charter-grid .ch-slot .ch-h{ color:var(--muted) !important; }
+    .charter-overtime{ color:var(--muted) !important; }
+    .charter-overtime b{ color:#E0A100 !important; }
+    .charter-list{ background:var(--card) !important; border-color:var(--line) !important; }
+    .charter-list h3{ color:var(--pink-deep) !important; }
+    .charter-list li{ color:var(--ink) !important; }
+    .charter-note{ color:var(--muted) !important; border-color:var(--line) !important; }
+    .fee-section-title{ color:var(--pink-deep) !important; }
+    .fee-card{ background:var(--card) !important; border-color:var(--line) !important; }
+    .fee-card .fee-label{ color:var(--ink) !important; }
+    .fee-card .fee-price{ color:var(--pink-deep) !important; }
+    .fee-card .fee-note{ color:var(--muted) !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="runway"></div>
+
+<header>
+  <div class="brand"><span class="cloud">☁️</span>小雲朵接送 CloudPuff</div>
+  <h1 id="pageTitle">桃園機場接送價格查詢</h1>
+  <div class="sub" id="pageSub">輸入地區名稱查詢，或切換車型與送機／接機檢視價格</div>
+</header>
+
+<div class="controls">
+  <div class="mode-group" id="modeGroup">
+    <button data-mode="transfer" class="active">機場接送</button>
+    <button data-mode="charter">包車服務</button>
+    <button data-mode="fees">加價項目</button>
+  </div>
+  <div id="transferControls">
+    <div class="search-wrap">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input id="searchInput" type="text" placeholder="搜尋地區，例如：台中、宜蘭、竹南..." />
+    </div>
+    <div class="toggles">
+      <div class="toggle-group" id="seatGroup">
+        <button data-seat="5" class="active">五人座</button>
+        <button data-seat="9">九人座</button>
+      </div>
+      <div class="toggle-group" id="tripGroup">
+        <button data-trip="both" class="active">送機＋接機</button>
+        <button data-trip="depart">送機</button>
+        <button data-trip="arrive">接機</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main id="main"></main>
+
+<footer id="pageFooter">資料來源：小雲朵接送 CloudPuff 桃園機場接送價目表（北部 / 中南部、東部）</footer>
+
+<script>
+const DATA = [
+  { region: "基隆", items: [
+    { name: "中正、信義", s5d:1400, s5a:1500, s9d:1900, s9a:2000 },
+    { name: "中山、安樂、仁愛、八堵、暖暖", s5d:1300, s5a:1400, s9d:1800, s9a:1900 },
+    { name: "七堵、五堵", s5d:1200, s5a:1300, s9d:1700, s9a:1800 },
+  ]},
+  { region: "宜蘭", items: [
+    { name: "礁溪、頭城", s5d:1900, s5a:2000, s9d:2400, s9a:2500 },
+    { name: "宜蘭、壯圍", s5d:2000, s5a:2100, s9d:2500, s9a:2600 },
+    { name: "羅東、五結", s5d:2200, s5a:2300, s9d:2700, s9a:2800 },
+    { name: "三星、冬山、員山", s5d:2300, s5a:2400, s9d:2800, s9a:2900 },
+    { name: "大同、蘇澳、南澳", s5d:2500, s5a:2600, s9d:3000, s9a:3100 },
+  ]},
+  { region: "台北－新北", items: [
+    { name: "台北新北", s5d:1000, s5a:1100, s9d:1500, s9a:1600 },
+    { name: "八里、五股、泰山、三峽、鶯歌、迴龍", s5d:900, s5a:1000, s9d:1400, s9a:1500 },
+    { name: "淡水、汐止、深坑", s5d:1100, s5a:1200, s9d:1600, s9a:1700 },
+    { name: "南港（研究院路一段）文山（指南路二段）", s5d:1100, s5a:1200, s9d:1600, s9a:1700 },
+    { name: "陽明山山區、新店山區", s5d:1200, s5a:1300, s9d:1700, s9a:1800 },
+    { name: "瑞芳、三芝、萬里、金山、九份、金瓜石、平溪", s5d:1500, s5a:1600, s9d:2000, s9a:2100 },
+  ]},
+  { region: "桃園", items: [
+    { name: "桃園、大園、蘆竹", s5d:700, s5a:800, s9d:1200, s9a:1300 },
+    { name: "林口、龜山、中壢、八德、平鎮、觀音", s5d:800, s5a:900, s9d:1300, s9a:1400 },
+    { name: "新屋、楊梅、大溪", s5d:900, s5a:1000, s9d:1400, s9a:1500 },
+    { name: "龍潭", s5d:1000, s5a:1100, s9d:1500, s9a:1600 },
+  ]},
+  { region: "新竹", items: [
+    { name: "湖口、新豐", s5d:1200, s5a:1300, s9d:1700, s9a:1800 },
+    { name: "新竹、竹北、香山、寶山、竹東、關西", s5d:1300, s5a:1400, s9d:1800, s9a:1900 },
+  ]},
+  { region: "苗栗", items: [
+    { name: "竹南、頭份", s5d:1600, s5a:1700, s9d:2100, s9a:2200 },
+    { name: "造橋、後龍、苗栗、頭屋、公館、西湖", s5d:1800, s5a:1900, s9d:2300, s9a:2400 },
+    { name: "銅鑼、通霄", s5d:2000, s5a:2100, s9d:2500, s9a:2600 },
+    { name: "三義、苑裡", s5d:2300, s5a:2400, s9d:2800, s9a:2900 },
+  ]},
+  { region: "台中", items: [
+    { name: "大甲、外埔、后里", s5d:2500, s5a:2600, s9d:3000, s9a:3100 },
+    { name: "豐原、神岡、石岡", s5d:2700, s5a:2800, s9d:3200, s9a:3300 },
+    { name: "大雅、潭子", s5d:2800, s5a:2900, s9d:3300, s9a:3400 },
+    { name: "台中、沙鹿、清水、梧棲、龍井", s5d:2900, s5a:3000, s9d:3400, s9a:3500 },
+    { name: "烏日、東勢、新社", s5d:2900, s5a:3000, s9d:3400, s9a:3500 },
+    { name: "大肚、大里、太平、霧峰", s5d:3000, s5a:3100, s9d:3500, s9a:3600 },
+  ]},
+  { region: "中南部、東部縣市", items: [
+    { name: "彰化", s5d:3500, s5a:3600, s9d:4000, s9a:4100 },
+    { name: "雲林", s5d:4000, s5a:4100, s9d:4500, s9a:4600 },
+    { name: "南投", s5d:3800, s5a:3900, s9d:4300, s9a:4400 },
+    { name: "嘉義", s5d:4500, s5a:4600, s9d:5000, s9a:5100 },
+    { name: "台南", s5d:5500, s5a:5600, s9d:6000, s9a:6100 },
+    { name: "高雄", s5d:6500, s5a:6600, s9d:7000, s9a:7100 },
+    { name: "屏東", s5d:7500, s5a:7600, s9d:8000, s9a:8100 },
+    { name: "台東", s5d:8000, s5a:8100, s9d:8500, s9a:8600 },
+    { name: "花蓮市區以北", s5d:5000, s5a:5100, s9d:5500, s9a:5600 },
+    { name: "花蓮市區以南", s5d:6000, s5a:6100, s9d:6500, s9a:6600 },
+  ]},
+];
+
+const CHARTER = [
+  { name: "轎車", icon: "🚗", h4:2500, h6:3300, h8:4000, h10:4800, overtime:600 },
+  { name: "休旅車", icon: "🚙", h4:3000, h6:3900, h8:4800, h10:5700, overtime:700 },
+  { name: "九人座", icon: "🚐", h4:4000, h6:5200, h8:6400, h10:7600, overtime:900 },
+];
+const CHARTER_INCLUDED = ["司機服務、行李協助", "行程內等候時間", "基本油資", "過路費、停車費"];
+const CHARTER_EXTRA = ["安全座椅、增高墊", "偏遠山區、郊區", "跨多縣市長途"];
+
+const STOPOVER_FEES = [
+  { label: "同行政區", price: "+100" },
+  { label: "跨區", price: "+200", note: "緊鄰隔壁區域2公里內+100" },
+  { label: "跨縣市順路繞行", price: "+300" },
+  { label: "跨縣市非順路繞行", price: "+300～500" },
+];
+const SPECIAL_FEES = [
+  { label: "安全座椅", price: "+200", icon: "🪑" },
+  { label: "增高墊", price: "+200", icon: "🧸" },
+  { label: "舉牌", price: "+200", icon: "🪧" },
+];
+
+let mode = "transfer";
+let seat = "5";
+let trip = "both";
+let query = "";
+
+const main = document.getElementById("main");
+
+function highlight(text, q){
+  if(!q) return text;
+  const idx = text.toLowerCase().indexOf(q.toLowerCase());
+  if(idx === -1) return text;
+  return text.slice(0,idx) + "<mark>" + text.slice(idx, idx+q.length) + "</mark>" + text.slice(idx+q.length);
+}
+
+function render(){
+  if(mode === "charter"){ renderCharter(); }
+  else if(mode === "fees"){ renderFees(); }
+  else{ renderTransfer(); }
+}
+
+function renderTransfer(){
+  main.innerHTML = "";
+  let anyResult = false;
+
+  DATA.forEach(group => {
+    const matched = group.items.filter(it => !query || it.name.toLowerCase().includes(query.toLowerCase()) || group.region.includes(query));
+    if(matched.length === 0) return;
+    anyResult = true;
+
+    const block = document.createElement("div");
+    block.className = "region-block";
+
+    const title = document.createElement("h2");
+    title.className = "region-title";
+    title.textContent = group.region;
+    block.appendChild(title);
+
+    matched.forEach(it => {
+      const row = document.createElement("div");
+      row.className = "row";
+
+      const place = document.createElement("div");
+      place.className = "place";
+      place.innerHTML = highlight(it.name, query);
+      row.appendChild(place);
+
+      const prices = document.createElement("div");
+      prices.className = "prices";
+
+      const depart = seat === "5" ? it.s5d : it.s9d;
+      const arrive = seat === "5" ? it.s5a : it.s9a;
+
+      if(trip === "both" || trip === "depart"){
+        prices.innerHTML += `<div class="price-pill"><div class="label">送機</div><div class="amt">${depart}</div></div>`;
+      }
+      if(trip === "both" || trip === "arrive"){
+        prices.innerHTML += `<div class="price-pill"><div class="label">接機</div><div class="amt">${arrive}</div></div>`;
+      }
+
+      row.appendChild(prices);
+      block.appendChild(row);
+    });
+
+    main.appendChild(block);
+  });
+
+  if(!anyResult){
+    main.innerHTML = `<div class="empty-state">找不到符合「${query}」的地區，換個關鍵字試試看 ☁️</div>`;
+  }
+}
+
+function renderCharter(){
+  main.innerHTML = "";
+
+  CHARTER.forEach(car => {
+    const card = document.createElement("div");
+    card.className = "charter-card";
+    card.innerHTML = `
+      <div class="ch-head">
+        <span class="ch-icon">${car.icon}</span>
+        <span class="ch-name">${car.name}</span>
+      </div>
+      <div class="charter-grid">
+        <div class="ch-slot"><div class="ch-h">4小時</div><div class="ch-p">${car.h4}</div></div>
+        <div class="ch-slot"><div class="ch-h">6小時</div><div class="ch-p">${car.h6}</div></div>
+        <div class="ch-slot"><div class="ch-h">8小時</div><div class="ch-p">${car.h8}</div></div>
+        <div class="ch-slot"><div class="ch-h">10小時</div><div class="ch-p">${car.h10}</div></div>
+      </div>
+      <div class="charter-overtime">
+        <span>超時費（每小時）</span>
+        <b>${car.overtime}</b>
+      </div>
+    `;
+    main.appendChild(card);
+  });
+
+  const lists = document.createElement("div");
+  lists.className = "charter-lists";
+  lists.innerHTML = `
+    <div class="charter-list">
+      <h3>✓ 費用包含</h3>
+      <ul>${CHARTER_INCLUDED.map(i => `<li>✓ ${i}</li>`).join("")}</ul>
+    </div>
+    <div class="charter-list">
+      <h3>✓ 另計項目</h3>
+      <ul>${CHARTER_EXTRA.map(i => `<li>✓ ${i}</li>`).join("")}</ul>
+    </div>
+  `;
+  main.appendChild(lists);
+
+  const note = document.createElement("div");
+  note.className = "charter-note";
+  note.textContent = "定額收費，行程中不臨時加價 ☁️";
+  main.appendChild(note);
+}
+
+function renderFees(){
+  main.innerHTML = "";
+
+  const stopSection = document.createElement("div");
+  stopSection.className = "fee-section";
+  stopSection.innerHTML = `
+    <h2 class="fee-section-title">中途點停靠費</h2>
+    <div class="fee-grid">
+      ${STOPOVER_FEES.map(f => `
+        <div class="fee-card">
+          <div class="fee-label">${f.label}</div>
+          <div class="fee-price">${f.price}</div>
+          ${f.note ? `<div class="fee-note">（${f.note}）</div>` : ""}
+        </div>
+      `).join("")}
+    </div>
+  `;
+  main.appendChild(stopSection);
+
+  const specialSection = document.createElement("div");
+  specialSection.className = "fee-section";
+  specialSection.innerHTML = `
+    <h2 class="fee-section-title">特殊需求加價</h2>
+    <div class="fee-grid">
+      ${SPECIAL_FEES.map(f => `
+        <div class="fee-card">
+          <div class="fee-icon">${f.icon}</div>
+          <div class="fee-label">${f.label}</div>
+          <div class="fee-price">${f.price}</div>
+        </div>
+      `).join("")}
+    </div>
+  `;
+  main.appendChild(specialSection);
+}
+
+document.getElementById("modeGroup").addEventListener("click", e => {
+  const btn = e.target.closest("button");
+  if(!btn) return;
+  mode = btn.dataset.mode;
+  [...document.getElementById("modeGroup").children].forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+
+  const transferControls = document.getElementById("transferControls");
+  const title = document.getElementById("pageTitle");
+  const sub = document.getElementById("pageSub");
+  const footer = document.getElementById("pageFooter");
+
+  if(mode === "charter"){
+    transferControls.style.display = "none";
+    title.textContent = "包車服務定額收費查詢";
+    sub.textContent = "選擇車型，檢視 4／6／8／10 小時定額收費與超時費";
+    footer.textContent = "資料來源：小雲朵接送 CloudPuff 包車服務定額收費表";
+  }else if(mode === "fees"){
+    transferControls.style.display = "none";
+    title.textContent = "加價項目說明";
+    sub.textContent = "中途點停靠費與特殊需求加價收費標準";
+    footer.textContent = "資料來源：小雲朵接送 CloudPuff 加價項目說明";
+  }else{
+    transferControls.style.display = "";
+    title.textContent = "桃園機場接送價格查詢";
+    sub.textContent = "輸入地區名稱查詢，或切換車型與送機／接機檢視價格";
+    footer.textContent = "資料來源：小雲朵接送 CloudPuff 桃園機場接送價目表（北部 / 中南部、東部）";
+  }
+
+  render();
+});
+
+document.getElementById("searchInput").addEventListener("input", e => {
+  query = e.target.value.trim();
+  render();
+});
+
+document.getElementById("seatGroup").addEventListener("click", e => {
+  const btn = e.target.closest("button");
+  if(!btn) return;
+  seat = btn.dataset.seat;
+  [...document.getElementById("seatGroup").children].forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  render();
+});
+
+document.getElementById("tripGroup").addEventListener("click", e => {
+  const btn = e.target.closest("button");
+  if(!btn) return;
+  trip = btn.dataset.trip;
+  [...document.getElementById("tripGroup").children].forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  render();
+});
+
+render();
+</script>
+</body>
+</html>
